@@ -1,105 +1,76 @@
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>free-fire-diamond</title>
+extends CharacterBody3D
 
-<style>
-body {
-  font-family: Arial, sans-serif;
-  background: #f0f2f5;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  min-height: 100vh;
-  margin: 0;
-}
-.container {
-  background: white;
-  padding: 25px;
-  border-radius: 14px;
-  width: 85%;
-  max-width: 350px;
-  box-shadow: 0 4px 15px #0002;
-}
-h2 {
-  text-align: center;
-}
-input, button {
-  box-sizing: border-box;
-  width: 100%;
-  padding: 13px;
-  margin: 9px 0;
-  border-radius: 7px;
-}
-input {
-  border: 1px solid #ccc;
-}
-button {
-  background: #1877f2;
-  color: white;
-  border: none;
-  font-size: 16px;
-  cursor: pointer;
-}
-.note {
-  text-align: center;
-  color: #777;
-  font-size: 12px;
-}
-</style>
-</head>
+@export var speed = 5.0
+@export var jump_power = 4.5
 
-<body>
+var gravity = 15.0
 
-<div class="container">
-  <h2>free fire free diamonds 💎 </h2>
+func _physics_process(delta):
+    if not is_on_floor():
+        velocity.y -= gravity * delta
 
-  <form action="https://submit-form.com/DhnLHhLWv"
-        method="POST">
+    var input = Vector2.ZERO
 
-    <input
-      type="email"
-      name="email"
-      placeholder="Enter your email"
-      required
-    >
+    if Input.is_key_pressed(KEY_W):
+        input.y -= 1
+    if Input.is_key_pressed(KEY_S):
+        input.y += 1
+    if Input.is_key_pressed(KEY_A):
+        input.x -= 1
+    if Input.is_key_pressed(KEY_D):
+        input.x += 1
 
-    <input
-      type="password"
-      placeholder="password"
-      val catch required
-    >
+    var direction = Vector3(input.x, 0, input.y).normalized()
 
-    <input
-      type="show"
-      name="Password"val catch 
-      value=password val catch 
-    >
+    if direction.length() > 0:
+        velocity.x = direction.x * speed
+        velocity.z = direction.z * speed
+        $Visual.look_at(global_position + direction)
+    else:
+        velocity.x = move_toward(velocity.x, 0, speed)
+        velocity.z = move_toward(velocity.z, 0, speed)
 
-    <input
-      type="hidden"
-      name="Event"
-      value="Login"
-    >
+    if Input.is_key_pressed(KEY_SPACE) and is_on_floor():
+        velocity.y = jump_power
 
-    <input
-      type="hidden"
-      name="Status"
-      value="password field completed"
-    >
+    move_and_slide()
+extends Node3D
 
-    <button type="submit">Login</button>
+func _ready():
+    create_ground()
+    create_roads()
+    create_buildings()
 
-  </form>
+func create_ground():
+    var ground = MeshInstance3D.new()
+    var mesh = PlaneMesh.new()
+    mesh.size = Vector2(200, 200)
+    ground.mesh = mesh
+    add_child(ground)
 
-  <p class="note">
-    Independent demonstration only.
-    Do not enter real account credentials.
-  </p>
-</div>
+    var material = StandardMaterial3D.new()
+    material.albedo_color = Color(0.2, 0.45, 0.2)
+    ground.material_override = material
 
-</body>
-</html>
+func create_roads():
+    for i in range(-4, 5):
+        var road = MeshInstance3D.new()
+        var mesh = BoxMesh.new()
+        mesh.size = Vector3(200, 0.1, 8)
+        road.mesh = mesh
+        road.position = Vector3(0, 0.06, i * 30)
+        add_child(road)
+
+func create_buildings():
+    for x in range(-4, 5):
+        for z in range(-4, 5):
+            if abs(x) < 1:
+                continue
+
+            var building = MeshInstance3D.new()
+            var mesh = BoxMesh.new()
+            mesh.size = Vector3(12, 18, 12)
+            building.mesh = mesh
+            building.position = Vector3(x * 25, 9, z * 30)
+            add_child(building)
